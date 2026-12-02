@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: MIT
 
-import email
 import os
 import re
 import shutil
@@ -105,15 +104,6 @@ def test_pure(wheel_pure):
         'pure-1.0.0.dist-info/WHEEL',
         'pure.py',
     }
-
-
-def test_import_names(wheel_import_names):
-    with wheel.wheelfile.WheelFile(wheel_import_names) as artifact:
-        headers = email.message_from_bytes(artifact.read('import_names-1.0.0.dist-info/METADATA'))
-
-    assert headers['Metadata-Version'] == '2.5'
-    assert headers.get_all('Import-Name') == ['shared.example']
-    assert headers.get_all('Import-Namespace') == ['shared']
 
 
 def test_configure_data(wheel_configure_data):
@@ -372,6 +362,22 @@ def test_entrypoints(wheel_full_metadata):
             [gui_scripts]
             example-gui = example:gui
         ''').strip()
+
+
+def test_import_names(wheel_module_types):
+    with wheel.wheelfile.WheelFile(wheel_module_types) as artifact:
+        contents = artifact.read('module_types-1.0.0.dist-info/METADATA')
+
+    assert metadata(contents) == metadata(textwrap.dedent('''\
+        Metadata-Version: 2.5
+        Name: module-types
+        Version: 1.0.0
+        Import-Name: file
+        Import-Name: namespace.data
+        Import-Name: native
+        Import-Name: package
+        Import-Namespace: namespace
+    '''))
 
 
 def test_top_level_modules(package_module_types):

@@ -5,3 +5,9 @@
 [build-system]
 build-backend = 'mesonpy'
 requires = ['meson-python']
+
+[project]
+name = 'module-types'
+dynamic = ['version']
+import-names = ['file', 'namespace.data', 'native', 'package']
+import-namespaces = ['namespace']
