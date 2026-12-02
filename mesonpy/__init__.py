@@ -39,7 +39,6 @@ import textwrap
 import typing
 import warnings
 
-from collections.abc import Mapping
 from functools import cached_property
 
 
@@ -73,7 +72,7 @@ except ImportError:
 
 
 if typing.TYPE_CHECKING:  # pragma: no cover
-    from collections.abc import Collection, Iterator
+    from collections.abc import Collection, Iterator, Mapping
     from typing import Any, Callable, DefaultDict, Dict, List, Literal, Optional, Sequence, TextIO, Tuple, Type, TypeVar, Union
 
     from typing_extensions import ParamSpec, Self
@@ -332,16 +331,6 @@ class Metadata(pyproject_metadata.StandardMetadata):
                        data: Mapping[str, Any],
                        project_dir: Path = os.path.curdir,
                        metadata_version: Optional[str] = None) -> Self:
-        project = data.get('project')
-        if (
-            _PYPROJECT_METADATA_VERSION < (0, 10)
-            and isinstance(project, Mapping)
-            and ('import-names' in project or 'import-namespaces' in project)
-        ):
-            raise pyproject_metadata.ConfigurationError(
-                'PEP 794 import name metadata requires pyproject-metadata >= 0.10.0'
-            )
-
         metadata = super().from_pyproject(data, project_dir, metadata_version)
 
         # Check for unsupported dynamic fields.

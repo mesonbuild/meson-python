@@ -87,18 +87,6 @@ def test_invalid_license():
         Metadata.from_pyproject(pyproject, pathlib.Path())
 
 
-@pytest.mark.parametrize('key', ['import-names', 'import-namespaces'])
-def test_import_metadata_requires_supported_parser(monkeypatch, key):
-    monkeypatch.setattr('mesonpy._PYPROJECT_METADATA_VERSION', (0, 9))
-    data = {'project': {'name': 'test', 'version': '1.0.0', key: []}}
-    with pytest.raises(pyproject_metadata.ConfigurationError, match=r'pyproject-metadata >= 0\.10\.0'):
-        Metadata.from_pyproject(data)
-
-
-@pytest.mark.skipif(
-    packaging.version.Version(pyproject_metadata.__version__) < packaging.version.Version('0.10.0'),
-    reason='pyproject-metadata too old',
-)
 def test_import_metadata_rfc822():
     data = {'project': {
         'name': 'test',

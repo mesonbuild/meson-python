@@ -14,7 +14,7 @@ platforms = ["linux-aarch64"]
 [dependencies]
 meson = "*"
 packaging = ">=24.2"
-pyproject-metadata = ">=0.9.0"
+pyproject-metadata = ">=0.10.0"
 ninja = "*"
 pkg-config = "*"
 cmake = "*"
