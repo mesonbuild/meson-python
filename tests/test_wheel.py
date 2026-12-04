@@ -11,6 +11,7 @@ import sys
 import textwrap
 
 import packaging.tags
+import packaging.version
 import pytest
 import wheel.wheelfile
 
@@ -364,6 +365,8 @@ def test_entrypoints(wheel_full_metadata):
         ''').strip()
 
 
+@pytest.mark.skipif(packaging.version.Version(packaging.__version__) < packaging.version.Version('26.0'),
+                    reason='PEP 794 metadata parsing requires packaging >= 26.0')
 def test_import_names(wheel_module_types):
     with wheel.wheelfile.WheelFile(wheel_module_types) as artifact:
         contents = artifact.read('module_types-1.0.0.dist-info/METADATA')

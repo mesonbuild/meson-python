@@ -47,10 +47,6 @@ def metadata(data):
     value = other.pop('license-file', None)
     if value is not None:
         meta['license-file'] = value
-    # Older packaging releases return PEP 794 headers as unparsed fields.
-    for header, field in (('import-name', 'import_names'), ('import-namespace', 'import_namespaces')):
-        if header in other:
-            meta[field] = other.pop(header)
     assert not other
     return meta
 
