@@ -16,6 +16,8 @@ import wheel.wheelfile
 
 import mesonpy
 
+from mesonpy._util import chdir
+
 from .conftest import EXT_SUFFIX, FREE_THREADED_BUILD, MESON_VERSION, adjust_packaging_platform_tag, metadata
 
 
@@ -526,3 +528,37 @@ def test_limited_api_free_threaded(wheel_limited_api_free_threaded):
     assert name.group('pyver') == INTERPRETER
     assert name.group('abi') == ('abi3.abi3t' if FREE_THREADED_BUILD else 'abi3')
     assert name.group('plat') == PLATFORM
+
+
+# Parsing metadata version 2.5 requires packaging 26.0 or later.
+@pytest.mark.skipif(tuple(map(int, packaging.__version__.split('.')[:2])) < (26, 0), reason='packaging too old')
+def test_import_names_pep794(tmp_path):
+    tmp_path.joinpath('pyproject.toml').write_text(textwrap.dedent('''
+        [build-system]
+        build-backend = 'mesonpy'
+        requires = ['meson-python']
+
+        [project]
+        name = 'import-names'
+        version = '1.0.0'
+        import-names = ['namespace.example']
+        import-namespaces = ['namespace']
+    '''), encoding='utf8')
+
+    tmp_path.joinpath('meson.build').write_text(textwrap.dedent('''
+        project('test', version: '1.0.0')
+    '''), encoding='utf8')
+
+    with chdir(tmp_path):
+        filename = mesonpy.build_wheel(tmp_path)
+
+    with wheel.wheelfile.WheelFile(tmp_path / filename) as artifact:
+        contents = artifact.read('import_names-1.0.0.dist-info/METADATA')
+
+    assert metadata(contents) == metadata(textwrap.dedent('''\
+        Metadata-Version: 2.5
+        Name: import-names
+        Version: 1.0.0
+        Import-Name: namespace.example
+        Import-Namespace: namespace
+    '''))
