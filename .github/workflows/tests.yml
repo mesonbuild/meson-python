@@ -84,7 +84,7 @@ jobs:
           - os: ubuntu-latest
             python: '3.12'
             meson: '~=1.5.0'
-            dependencies: 'packaging==23.2 pyproject-metadata==0.10.0'
+            dependencies: 'packaging==24.2 pyproject-metadata==0.10.0'
           - os: ubuntu-latest
             python: '3.12'
             meson: '~=1.6.0'
@@ -92,7 +92,7 @@ jobs:
           - os: ubuntu-latest
             python: '3.12'
             meson: '~=1.7.0'
-            dependencies: 'packaging==23.2'
+            dependencies: 'packaging==24.2'
           - os: ubuntu-latest
             python: '3.13'
             meson: '~=1.8.0'
