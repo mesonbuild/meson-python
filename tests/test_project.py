@@ -387,10 +387,6 @@ def test_validate_pyproject_config_empty():
     assert config == {}
 
 
-@pytest.mark.skipif(
-    sys.version_info < (3, 8),
-    reason="unittest.mock doesn't support the required APIs for this test",
-)
 def test_invalid_build_dir(package_pure, tmp_path, mocker):
     meson = mocker.spy(mesonpy.Project, '_run')
 
