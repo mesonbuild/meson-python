@@ -87,9 +87,7 @@ if typing.TYPE_CHECKING:  # pragma: no cover
 
 __version__ = '0.23.0.dev0'
 
-
-_PYPROJECT_METADATA_VERSION = tuple(map(int, pyproject_metadata.__version__.split('.')[:2]))
-_SUPPORTED_DYNAMIC_FIELDS = {'version', } if _PYPROJECT_METADATA_VERSION < (0, 9) else {'version', 'license', 'license-files'}
+_SUPPORTED_DYNAMIC_FIELDS = {'version', 'license', 'license-files'}
 
 _NINJA_REQUIRED_VERSION = '1.8.2'
 
@@ -519,8 +517,8 @@ class _WheelBuilder():
             if license_file:
                 whl.write(license_file, f'{self._distinfo_dir}/{os.path.basename(license_file)}')
 
-        # Add PEP-639 license-files. Use ``getattr()`` for compatibility with pyproject-metadata < 0.9.0.
-        license_files = getattr(self._metadata, 'license_files', None)
+        # Add PEP-639 license-files.
+        license_files = self._metadata.license_files
         if license_files:
             for f in license_files:
                 whl.write(f, f'{self._distinfo_dir}/licenses/{pathlib.Path(f).as_posix()}')
@@ -903,12 +901,7 @@ class Project():
                 if license is None:
                     raise pyproject_metadata.ConfigurationError(
                         'Field "license" declared as dynamic but license is not specified in meson.build')
-                # mypy is not happy when analyzing typing based on
-                # pyproject-metadata < 0.9 where license needs to be of
-                # License type.  However, this code is not executed if
-                # pyproject-metadata is older than 0.9 because then dynamic
-                # license is not allowed.
-                self._metadata.license = license  # type: ignore[assignment, unused-ignore]
+                self._metadata.license = license
             if 'license-files' in self._metadata.dynamic:
                 self._metadata.license_files = self._meson_license_files
         else:
@@ -917,11 +910,9 @@ class Project():
             if not version:
                 raise pyproject_metadata.ConfigurationError(
                     'Section "project" missing in pyproject.toml and version is not defined in meson.build')
-            kwargs = {
-                'license': self._meson_license,
-                'license_files': self._meson_license_files
-            } if _PYPROJECT_METADATA_VERSION >= (0, 9) else {}
-            self._metadata = Metadata(name=name, version=packaging.version.Version(version), **kwargs)
+            self._metadata = Metadata(
+                name=name, version=packaging.version.Version(version),
+                license=self._meson_license, license_files=self._meson_license_files)
 
         # verify that we are running on a supported interpreter
         if self._metadata.requires_python:
