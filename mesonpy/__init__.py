@@ -47,6 +47,7 @@ if sys.version_info < (3, 11):
 else:
     import tomllib
 
+import packaging.licenses
 import packaging.utils
 import packaging.version
 import pyproject_metadata
@@ -55,20 +56,6 @@ import mesonpy._rpath
 import mesonpy._tags
 import mesonpy._util
 import mesonpy._wheelfile
-
-
-try:
-    from packaging.licenses import InvalidLicenseExpression, canonicalize_license_expression
-except ImportError:
-    # PEP-639 support requires packaging >= 24.2.
-    def canonicalize_license_expression(s: str) -> str:  # type: ignore[misc]
-        warnings.warn(
-            'canonicalization and validation of license expression in "project.license" '
-            'as defined by PEP-639 requires packaging version 24.2 or later.', stacklevel=2)
-        return s
-
-    class InvalidLicenseExpression(Exception):  # type: ignore[no-redef]
-        pass
 
 
 if typing.TYPE_CHECKING:  # pragma: no cover
@@ -339,7 +326,7 @@ class Metadata(pyproject_metadata.StandardMetadata):
 
         # Validate license field to be a valid SDPX license expression.
         if isinstance(metadata.license, str):
-            metadata.license = canonicalize_license_expression(metadata.license)
+            metadata.license = packaging.licenses.canonicalize_license_expression(metadata.license)
 
         return metadata
 
@@ -1061,7 +1048,7 @@ class Project():
         assert isinstance(value, str)
         if value == 'unknown':
             return None
-        return str(canonicalize_license_expression(value)) # str() is to make mypy happy
+        return packaging.licenses.canonicalize_license_expression(value)
 
     @property
     def _meson_license_files(self) -> Optional[List[pathlib.Path]]:
@@ -1295,7 +1282,7 @@ def _pyproject_hook(func: Callable[P, T]) -> Callable[P, T]:
         warnings.showwarning = _showwarning
         try:
             return func(*args, **kwargs)
-        except (Error, InvalidLicenseExpression, pyproject_metadata.ConfigurationError) as exc:
+        except (Error, packaging.licenses.InvalidLicenseExpression, pyproject_metadata.ConfigurationError) as exc:
             prefix = f'{style.ERROR}meson-python: error:{style.RESET} '
             _log('\n' + textwrap.indent(str(exc), prefix))
             raise SystemExit(1) from exc
