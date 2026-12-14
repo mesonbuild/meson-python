@@ -309,7 +309,26 @@ class MesonpyMetaFinder(importlib.abc.MetaPathFinder):
         if self._build_path in os.environ.get(MARKER, '').split(os.pathsep):
             return None
         tree = self._rebuild()
-        return find_spec(fullname, tree)
+        spec = find_spec(fullname, tree)
+        if spec is not None and spec.loader is None:
+            # This is a namespace package. Other portions of the same
+            # namespace package may be installed elsewhere. Look them up
+            # with the regular path based finder, skipping the search path
+            # entries provided by this package, and add them to the
+            # namespace package search path, otherwise they would be
+            # shadowed by the portion provided by this package.
+            search_path = None
+            if path is not None:
+                search_path = [p for p in path if isinstance(p, str) and os.path.dirname(p) != __file__]
+            if search_path is None or search_path:
+                other = importlib.machinery.PathFinder.find_spec(fullname, search_path)
+                if other is not None and other.loader is None and other.submodule_search_locations:
+                    locations = spec.submodule_search_locations
+                    assert isinstance(locations, list)  # make mypy happy
+                    for location in other.submodule_search_locations:
+                        if location not in locations:
+                            locations.append(location)
+        return spec
 
     def _work_to_do(self, env: dict[str, str]) -> bool:
         if sys.platform == 'win32':

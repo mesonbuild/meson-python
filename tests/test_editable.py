@@ -273,6 +273,32 @@ def test_custom_target_install_dir(package_custom_target_dir, tmp_path):
         del sys.meta_path[0]
 
 
+def test_namespace_package_portions(package_namespace_package, tmp_path):
+    builddir = tmp_path / 'build'
+    project = mesonpy.Project(package_namespace_package, builddir)
+    finder = _editable.MesonpyMetaFinder('namespace-package', {'nspkg'}, os.fspath(builddir), project._build_command, True)
+
+    # Another portion of the same namespace package installed elsewhere.
+    other = tmp_path / 'other'
+    (other / 'nspkg').mkdir(parents=True)
+    (other / 'nspkg' / 'bar.py').write_text('def bar():\n    return "bar"\n')
+
+    try:
+        sys.path.insert(0, os.fspath(other))
+        sys.meta_path.insert(0, finder)
+        import nspkg.foo
+        assert nspkg.foo.foo() == 'foo'
+        # The editable package must not shadow the other portion.
+        import nspkg.bar
+        assert nspkg.bar.bar() == 'bar'
+        assert os.fspath(other / 'nspkg') in nspkg.__path__
+    finally:
+        del sys.meta_path[0]
+        sys.path.remove(os.fspath(other))
+        for name in ('nspkg.bar', 'nspkg.foo', 'nspkg'):
+            sys.modules.pop(name, None)
+
+
 @pytest.mark.parametrize('verbose', [False, True], ids=('', 'verbose'))
 @pytest.mark.parametrize('args', [[], ['-j1']], ids=('', '-Ccompile-args=-j1'))
 def test_editable_rebuild(package_purelib_and_platlib, tmp_path, verbose, args):
