@@ -149,13 +149,31 @@ preloaded, or the directory that the library is located in added to the DLL
 search path with ``os.add_dll_directory``, or vendored into the wheel with
 ``delvewheel`` in order to make the built Python package usable locally.
 
+Runtime search paths in wheels
+------------------------------
+
+When built with Meson 1.9.0 or newer, ``meson-python`` uses the build
+and install search paths reported by Meson to produce the wheel. It
+removes build-tree search paths and adds any ``install_rpath`` entries.
+However, it keeps absolute build search paths outside the build
+directory so that installed extensions can still load external shared
+libraries. For example, a library discovered at ``/opt/example/lib``
+may cause that path to remain in the wheel even if running ``meson
+install`` directly would have removed it.
+
+An absolute path can make a wheel work on the build machine without
+making it portable. To inspect the search paths actually shipped with
+a wheel, extract the wheel and run ``readelf -d`` on the extension
+module on Linux or ``otool -l`` on macOS. See the next section for
+wheel repair options.
+
 Publishing wheels which depend on external shared libraries
 -----------------------------------------------------------
 
-On all platforms, wheels which depend on external shared libraries usually need
-post-processing to make them usable on machines other than the one on which
-they were built. This is because the RPATH entry for an external shared library
-contains a path specific to the build machine. This post-processing is done by
+Wheels which depend on external shared libraries usually need post-processing
+if the library is not available in standard locations on the target machine.
+For example, an absolute runtime search path may only be valid on the build
+machine. This post-processing is done by
 tools like ``auditwheel`` (Linux), ``delvewheel`` (Windows), ``delocate``
 (macOS) or ``repair-wheel`` (any platform, wraps the other tools).
 
