@@ -170,10 +170,10 @@ wheel repair options.
 Publishing wheels which depend on external shared libraries
 -----------------------------------------------------------
 
-Wheels which depend on external shared libraries usually need post-processing
-if the library is not available in standard locations on the target machine.
-For example, an absolute runtime search path may only be valid on the build
-machine. This post-processing is done by
+On all platforms, wheels which depend on external shared libraries usually need
+post-processing to make them usable on machines other than the one on which
+they were built. This is because the RPATH entry for an external shared library
+contains a path specific to the build machine. This post-processing is done by
 tools like ``auditwheel`` (Linux), ``delvewheel`` (Windows), ``delocate``
 (macOS) or ``repair-wheel`` (any platform, wraps the other tools).
 
