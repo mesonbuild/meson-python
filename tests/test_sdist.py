@@ -37,14 +37,17 @@ def test_pep621_metadata(sdist_full_metadata):
     # Including the trailing newline in the expected value is inconvenient.
     meta['license'] = meta['license'].rstrip()
 
-    assert meta == metadata(textwrap.dedent('''\
+    # Incorrect value set before pypa/pyproject-metadata#353
+    author_email = 'Unknown <jhon.doe@example.com>' if meta['author_email'].startswith('Unknown <') else 'jhon.doe@example.com'
+
+    assert meta == metadata(textwrap.dedent(f'''\
         Metadata-Version: 2.1
         Name: full-metadata
         Version: 1.2.3
         Summary: Some package with all of the PEP 621 metadata
         Keywords: full,metadata,keyword with spaces
         Author: Jane Doe
-        Author-Email: Unknown <jhon.doe@example.com>
+        Author-Email: {author_email}
         Maintainer-Email: Jane Doe <jane.doe@example.com>
         License: some license
         Classifier: Development Status :: 4 - Beta
