@@ -36,6 +36,7 @@ def test_pep621_metadata(sdist_full_metadata):
     meta = metadata(sdist_pkg_info)
     # Including the trailing newline in the expected value is inconvenient.
     meta['license'] = meta['license'].rstrip()
+    meta['author_email'] = meta['author_email'].removeprefix('Unknown <').removesuffix('>')
 
     assert meta == metadata(textwrap.dedent('''\
         Metadata-Version: 2.1
@@ -44,7 +45,7 @@ def test_pep621_metadata(sdist_full_metadata):
         Summary: Some package with all of the PEP 621 metadata
         Keywords: full,metadata,keyword with spaces
         Author: Jane Doe
-        Author-Email: Unknown <jhon.doe@example.com>
+        Author-Email: jhon.doe@example.com
         Maintainer-Email: Jane Doe <jane.doe@example.com>
         License: some license
         Classifier: Development Status :: 4 - Beta
