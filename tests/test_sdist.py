@@ -43,8 +43,7 @@ def test_pep621_metadata(sdist_full_metadata):
         Version: 1.2.3
         Summary: Some package with all of the PEP 621 metadata
         Keywords: full,metadata,keyword with spaces
-        Author: Jane Doe
-        Author-Email: Unknown <jhon.doe@example.com>
+        Author-Email: Jhon Doe <jhon.doe@example.com>
         Maintainer-Email: Jane Doe <jane.doe@example.com>
         License: some license
         Classifier: Development Status :: 4 - Beta
