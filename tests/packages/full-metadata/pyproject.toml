@@ -15,8 +15,7 @@ requires-python = '>=3.7'
 license = {file = 'LICENSE'}
 keywords = ['full', 'metadata', 'keyword with spaces']
 authors = [
-  {email = 'jhon.doe@example.com'},
-  {name = 'Jane Doe'}
+  {name = 'Jhon Doe', email = 'jhon.doe@example.com'}
 ]
 maintainers = [
   {name = 'Jane Doe', email = 'jane.doe@example.com'}
